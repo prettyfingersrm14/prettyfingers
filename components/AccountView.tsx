@@ -99,7 +99,7 @@ export default function AccountView({ user, bookings, windowHours, openWeekdays,
       {resched && <div className="lb light" role="dialog" aria-modal="true" onClick={() => setResched(null)}>
         <div className="modal" onClick={(e) => e.stopPropagation()}>
           <h3>Choose a new time</h3><p className="muted">{resched.sub_services?.name}</p>
-          <SlotPicker subId={resched.sub_service_id} excludeRef={resched.reference} openWeekdays={openWeekdays} days={days} date={slot.date} time={slot.time} onChange={(d, t) => setSlot({ date: d, time: t })} />
+          <SlotPicker query={`exclude=${resched.reference}`} openWeekdays={openWeekdays} days={days} date={slot.date} time={slot.time} onChange={(d, t) => setSlot({ date: d, time: t })} />
           {msg && <p className="cf-err">{msg}</p>}
           <div className="row"><button type="button" className="btn btn-dark" disabled={!slot.time} onClick={async () => (await call("/api/bookings/reschedule", { reference: resched.reference, ...slot }, "Appointment rescheduled.")) && setResched(null)}>Confirm new time</button><button type="button" className="btn btn-ghost" onClick={() => setResched(null)}>Close</button></div>
         </div>
