@@ -3,7 +3,6 @@ node_modules
 .env*.local
 .agents
 product-launch-video
-supabase
 .env.example
 README.md
 product-launch-video.zip
