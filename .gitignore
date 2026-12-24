@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*.local
+.agents
+product-launch-video
+supabase
+.env.example
+README.md
+product-launch-video.zip

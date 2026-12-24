@@ -1,0 +1,11 @@
+# Vercel's free (Hobby) plan only runs cron jobs once a day, which is too slow for 24h/2h reminders.
+# GitHub Actions is free and can call the endpoint every 15 minutes. Add repo secrets SITE_URL and CRON_SECRET.
+name: appointment-reminders
+on:
+  schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.SITE_URL }}/api/cron/reminders"

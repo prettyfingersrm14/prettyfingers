@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "remotion-to-hyperframes": {
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github",
+      "skillPath": "skills/remotion-to-hyperframes/SKILL.md",
+      "computedHash": "9c132ed7cf4eabdb619811dcf41808cf08448433c0935d57fb1f6c8a5a6e67f4"
+    }
+  }
+}
