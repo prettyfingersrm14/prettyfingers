@@ -4,7 +4,15 @@ import { getCatalog } from "@/lib/catalog";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Services" };
+export const metadata = {
+  title: "Services",
+  description: "Explore manicure, gel, acrylic, nail art, pedicure and home-visit services from Pretty Fingers.",
+  keywords: [
+    "nail services Abuja", "manicure Abuja", "gel nails Abuja", "acrylic nails Abuja",
+    "nail art Abuja", "pedicure Abuja", "home nail service Abuja", "nails Gwarinpa",
+  ],
+  alternates: { canonical: "/services" },
+};
 
 export default async function ServicesPage() {
   const services = await getCatalog();

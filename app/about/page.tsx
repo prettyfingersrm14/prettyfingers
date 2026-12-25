@@ -4,7 +4,15 @@ import Reveal from "@/components/Reveal";
 import Scrub from "@/components/Scrub";
 import { getSite } from "@/lib/site";
 
-export const metadata = { title: "Meet Rosemary", description: "Meet Rosemary, the creative mind behind Pretty Fingers." };
+export const metadata = {
+  title: "Meet Rosemary",
+  description: "Meet Rosemary, the nail technician and creative mind behind Pretty Fingers in Gwarinpa, Abuja.",
+  keywords: [
+    "Rosemary nail technician Abuja", "Pretty Fingers Rosemary", "nail artist Abuja",
+    "nail technician Gwarinpa", "nail artist Gwarinpa", "Pretty Fingers nail technician",
+  ],
+  alternates: { canonical: "/about" },
+};
 export const revalidate = 60;
 
 const values = [

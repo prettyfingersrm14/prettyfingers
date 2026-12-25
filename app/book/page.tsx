@@ -5,7 +5,16 @@ import { createAdmin } from "@/lib/supabase/admin";
 import { ensureProfile } from "@/lib/profile";
 import { getSettings } from "@/lib/booking-server";
 
-export const metadata = { title: "Reserve your time" };
+export const metadata = {
+  title: "Reserve your time",
+  description: "Book manicure, gel, acrylic, nail art, pedicure and home-visit appointments with Pretty Fingers in Abuja.",
+  keywords: [
+    "book nails Abuja", "nail appointment Abuja", "online nail booking Abuja",
+    "book manicure Abuja", "book gel nails Abuja", "book acrylic nails Abuja",
+    "book nail art Abuja", "book pedicure Abuja", "nail booking Gwarinpa",
+  ],
+  alternates: { canonical: "/book" },
+};
 export const dynamic = "force-dynamic";
 
 function Notice({ children }: { children: React.ReactNode }) {

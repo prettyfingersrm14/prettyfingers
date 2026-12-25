@@ -2,7 +2,7 @@ import Prose from "@/components/Prose";
 import ContactBlock from "@/components/ContactBlock";
 import { getSite } from "@/lib/site";
 
-export const metadata = { title: "Privacy policy" };
+export const metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
 export const revalidate = 60;
 
 export default async function Page() {

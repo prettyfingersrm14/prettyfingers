@@ -3,7 +3,15 @@ import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
 import { getSite } from "@/lib/site";
 
-export const metadata = { title: "Contact", description: "Ask a question, plan a custom set or arrange a home visit with Pretty Fingers." };
+export const metadata = {
+  title: "Contact",
+  description: "Contact Pretty Fingers in Gwarinpa, Abuja to ask a question, plan a custom set or arrange a home nail visit.",
+  keywords: [
+    "contact Pretty Fingers", "nail appointment Abuja", "nail booking Abuja",
+    "nail salon Gwarinpa", "home nail appointment Abuja", "book nails Abuja",
+  ],
+  alternates: { canonical: "/contact" },
+};
 
 export const revalidate = 60;
 

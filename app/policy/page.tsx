@@ -4,7 +4,7 @@ import { getSite } from "@/lib/site";
 import { publicClient } from "@/lib/supabase/public";
 import { DEFAULT_SETTINGS, getSettings, type Settings } from "@/lib/booking-server";
 
-export const metadata = { title: "Booking policy" };
+export const metadata = { title: "Booking policy", alternates: { canonical: "/policy" } };
 export const revalidate = 60;
 
 const n = (kobo: number) => "₦" + Math.round(kobo / 100).toLocaleString("en-NG");

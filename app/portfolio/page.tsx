@@ -6,7 +6,15 @@ import { getGallery, getReviews } from "@/lib/site";
 
 export const revalidate = 60;
 
-export const metadata = { title: "Portfolio", description: "Real sets from the Pretty Fingers studio: French tips, nail art, chrome and pedicures." };
+export const metadata = {
+  title: "Portfolio",
+  description: "Real nail sets from Pretty Fingers in Gwarinpa, Abuja: French tips, nail art, chrome, acrylic and pedicures.",
+  keywords: [
+    "nail portfolio Abuja", "nail art designs Abuja", "French nails Abuja", "chrome nails Abuja",
+    "ombre nails Abuja", "acrylic nails Abuja", "gel nails Abuja", "nail designs Gwarinpa",
+  ],
+  alternates: { canonical: "/portfolio" },
+};
 
 export default async function Portfolio() {
   const [works, reviews] = await Promise.all([getGallery(), getReviews()]);

@@ -16,9 +16,22 @@ const splashFont = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Pretty Fingers | Nailed it", template: "%s | Pretty Fingers" },
+  alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: "Pretty Fingers", images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
-  twitter: { card: "summary_large_image" },
-  description: "Unhurried, detailed nail work in a calm studio or at your own place. Manicures, gel, acrylic, nail art and pedicures.",
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
+  robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: "/logo.png", type: "image/png", sizes: "420x433" }],
+    apple: [{ url: "/logo.png", type: "image/png", sizes: "420x433" }],
+  },
+  description: "Pretty Fingers is a nail salon and home nail service in Gwarinpa, Abuja, offering manicures, gel nails, acrylic nails, nail art and pedicures.",
+  keywords: [
+    "Pretty Fingers", "Pretty Fingers Abuja", "Pretty Fingers Gwarinpa",
+    "nail salon Abuja", "nail studio Abuja", "nail technician Abuja", "nail artist Abuja",
+    "manicure Abuja", "gel nails Abuja", "acrylic nails Abuja", "nail art Abuja",
+    "pedicure Abuja", "nails Gwarinpa", "nail salon Gwarinpa", "nail technician Gwarinpa",
+    "mobile nail technician Abuja", "nail service at home Abuja", "book nails Abuja",
+  ],
 };
 export const viewport: Viewport = { themeColor: "#fffdf9", width: "device-width", initialScale: 1 };
 
