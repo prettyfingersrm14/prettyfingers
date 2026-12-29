@@ -3,7 +3,7 @@ import ContactBlock from "@/components/ContactBlock";
 import { getSite } from "@/lib/site";
 
 export const metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
-export const revalidate = 60;
+export const revalidate = false;
 
 export default async function Page() {
   const s = await getSite();

@@ -13,7 +13,7 @@ export const metadata = {
   ],
   alternates: { canonical: "/about" },
 };
-export const revalidate = 60;
+export const revalidate = false;
 
 const values = [
   { t: "Patient", d: "Every step matters, from preparation to the smallest finishing detail, and none of them is rushed." },
@@ -39,7 +39,7 @@ export default async function About() {
           </Reveal>
           <Scrub className="ab-photo">
             <div className="par" style={{ "--amt": "-60px" } as React.CSSProperties}>
-              <Image src={s.owner_photo_url || "/images/rosemary-hd.webp"} alt={`${s.owner_name || "Rosemary"}, ${s.owner_title}`} fill priority quality={95} sizes="(min-width: 900px) 50vw, 100vw" style={{ objectPosition: "50% 22%" }} />
+              <Image src={s.owner_photo_url || "/images/rosemary-hd.webp"} alt={`${s.owner_name || "Rosemary"}, ${s.owner_title}`} fill priority quality={82} sizes="(min-width: 900px) 50vw, 100vw" style={{ objectPosition: "50% 22%" }} />
             </div>
           </Scrub>
         </div>

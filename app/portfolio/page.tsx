@@ -4,7 +4,7 @@ import Testimonials from "@/components/Testimonials";
 import Link from "next/link";
 import { getGallery, getReviews } from "@/lib/site";
 
-export const revalidate = 60;
+export const revalidate = false;
 
 export const metadata = {
   title: "Portfolio",

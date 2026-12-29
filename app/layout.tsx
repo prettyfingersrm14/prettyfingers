@@ -6,15 +6,16 @@ import Footer from "@/components/Footer";
 import Whatsapp from "@/components/Whatsapp";
 import Analytics from "@/components/Analytics";
 import { getSite } from "@/lib/site";
+import { publicSiteUrl } from "@/lib/site-url";
 
-export const revalidate = 60;
+export const revalidate = false;
 import "./globals.css";
 
 const font = Montserrat({ subsets: ["latin"], style: ["normal", "italic"], variable: "--f-body", display: "swap" });
 const splashFont = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable: "--f-splash", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(publicSiteUrl()),
   title: { default: "Pretty Fingers | Nailed it", template: "%s | Pretty Fingers" },
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: "Pretty Fingers", images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
@@ -37,7 +38,8 @@ export const viewport: Viewport = { themeColor: "#fffdf9", width: "device-width"
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const site = await getSite();
-  const ld = { "@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", name: "Pretty Fingers", url: process.env.NEXT_PUBLIC_SITE_URL, image: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/og.jpg`, telephone: site.phone || undefined, address: site.address ? { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "NG" } : undefined, openingHours: "Mo-Sa 09:00-18:00", sameAs: [site.instagram, site.facebook, site.tiktok].filter(Boolean) };
+  const canonicalBase = publicSiteUrl();
+  const ld = { "@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", name: "Pretty Fingers", url: canonicalBase, image: `${canonicalBase}/og.jpg`, telephone: site.phone || undefined, address: site.address ? { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "NG" } : undefined, openingHours: "Mo-Sa 09:00-18:00", sameAs: [site.instagram, site.facebook, site.tiktok].filter(Boolean) };
   return (
     <html lang="en" className={`${font.variable} ${splashFont.variable}`} suppressHydrationWarning>
       <body>

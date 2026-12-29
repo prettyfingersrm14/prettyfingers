@@ -12,7 +12,7 @@ import { getSite } from "@/lib/site";
 import { getGallery, getReviews } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 
-export const revalidate = 60;
+export const revalidate = false;
 
 export default async function Home() {
   const [catalog, works, reviews, site] = await Promise.all([getCatalog(), getGallery(), getReviews(), getSite()]);
@@ -53,7 +53,7 @@ export default async function Home() {
         <div className="wrap">
           <Reveal>
             <div className="meet">
-              <div className="meet-img"><Image src={site.owner_photo_url || "/images/rosemary-hd.webp"} alt={`${site.owner_name || "Rosemary"}, the nail technician behind Pretty Fingers`} fill quality={95} sizes="(min-width: 900px) 46vw, 96vw" style={{ objectPosition: "50% 22%" }} /></div>
+              <div className="meet-img"><Image src={site.owner_photo_url || "/images/rosemary-hd.webp"} alt={`${site.owner_name || "Rosemary"}, the nail technician behind Pretty Fingers`} fill quality={82} sizes="(min-width: 900px) 46vw, 96vw" style={{ objectPosition: "50% 22%" }} /></div>
               <div className="meet-copy">
                 <p className="kicker">Meet your nail technician</p>
                 <h2 className="h2">Hi, I'm <em>{(site.owner_name || "Rosemary").split(" ")[0]}.</em></h2>

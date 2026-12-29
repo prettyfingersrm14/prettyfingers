@@ -7,6 +7,7 @@ import { naira } from "@/lib/content";
 import { cartTotals, discountFor, type PayOption } from "@/lib/pricing";
 import { fmtDateLong, label12 } from "@/lib/time";
 import SlotPicker from "./SlotPicker";
+import { trackAnalyticsEvent, trackAnalyticsOnce } from "@/lib/analytics";
 
 export interface Area { id: string; name: string; transport_fee_kobo: number; needs_approval: boolean }
 export interface BookSettings { grace_minutes: number; change_window_hours: number; late_change_fee_percent: number; late_arrival_fee_kobo: number; deposit_non_refundable: boolean; late_change_rule: string; max_advance_days: number; salon_open: boolean; home_open: boolean; home_requires_approval: boolean; openWeekdays: number[] }
@@ -81,6 +82,9 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
   const [photos, setPhotos] = useState<string[]>([]);
   const [offers, setOffers] = useState<OfferOpt[]>([]); const [offerId, setOfferId] = useState("");
   useEffect(() => { if (!signedIn) return; fetch("/api/offers").then((r) => r.json()).then((j) => { setOffers(j.offers ?? []); if (j.offers?.[0]) setOfferId((cur) => cur || j.offers[0].id); }).catch(() => {}); }, [signedIn]);
+  useEffect(() => {
+    trackAnalyticsOnce("pf-ga:begin_booking", "begin_checkout", { currency: "NGN" });
+  }, []);
 
   // Visitors can sign in at the end without losing their choices.
   const goAuth = (path: "/login" | "/signup") => {
@@ -113,6 +117,15 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
   const offer = offers.find((o) => o.id === offerId);
   const discount = offer ? Math.round((subtotal * offer.percent) / 100) : promo ? discountFor(eligible, promo) : 0;
   const q = items.length && opt ? cartTotals(items.map((i) => ({ price: i.price, qty: i.qty, depositPercent: i.depositPercent })), fee, discount, opt) : null;
+  useEffect(() => {
+    if (step !== "confirm") return;
+    if (!opt) return;
+    trackAnalyticsOnce("pf-ga:add_payment_info", "add_payment_info", {
+      currency: "NGN",
+      value: q?.total ?? subtotal,
+      payment_type: opt,
+    });
+  }, [step, opt, q?.total, subtotal]);
   const query = `items=${cart.map((l) => `${l.id}:${l.qty}`).join(",")}`;
   const paused = items.length > 0 && (home ? !settings.home_open : !settings.salon_open);
   const people = Math.max(1, ...items.map((i) => i.qty));
@@ -123,8 +136,27 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
 
   const touch = (next: Line[]) => { setCart(next); setDate(""); setTime(""); setPromo(null); setPromoMsg(""); if (!next.some((l) => byId(l.id).kind === "home")) setArea(""); };
   const setQty = (id: string, d: number) => touch(cart.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX_PEOPLE, Math.max(1, l.qty + d)) } : l)));
-  const toggle = (s: Sub) => touch(cart.some((l) => l.id === s.id) ? cart.filter((l) => l.id !== s.id) : [...cart, { id: s.id, qty: Math.max(1, ...cart.map((l) => l.qty)) }]);
-  const afterTreatments = () => setStep(home ? "place" : "time");
+  const toggle = (s: Sub) => {
+    const removing = cart.some((l) => l.id === s.id);
+    touch(removing ? cart.filter((l) => l.id !== s.id) : [...cart, { id: s.id, qty: Math.max(1, ...cart.map((l) => l.qty)) }]);
+    if (!removing) {
+      trackAnalyticsEvent("add_to_cart", {
+        currency: "NGN",
+        value: s.price,
+        item_id: s.id,
+        item_name: s.name,
+        item_category: shown?.name ?? browse,
+      });
+    }
+  };
+  const afterTreatments = () => {
+    trackAnalyticsEvent("booking_treatments_selected", {
+      currency: "NGN",
+      value: subtotal,
+      item_count: cart.length,
+    });
+    setStep(home ? "place" : "time");
+  };
 
   async function applyPromo() {
     if (!code.trim() || !cart.length) return;
@@ -134,6 +166,12 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
   async function submit() {
     if (!opt) return;
     setBusy(true); setErr("");
+    trackAnalyticsEvent("booking_submit", {
+      currency: "NGN",
+      value: q?.total ?? subtotal,
+      payment_type: opt,
+      booking_type: home ? "home" : "studio",
+    });
     const r = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ photos, items: cart.map((l) => ({ sub: l.id, qty: l.qty })), area: areaId || undefined, address, date, time, option: opt, promo: offerId ? undefined : promo?.code, offer: offerId || undefined, phone, notes: [guests && `Guests: ${guests}`, notes].filter(Boolean).join("\n") }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setErr(j.error ?? "Something went wrong."); setBusy(false); return; }
@@ -159,7 +197,11 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
                 {catalog.map((c) => {
                   const blocked = cart.length > 0 && catKind(c) !== kind;
                   return (
-                    <button type="button" key={c.slug} disabled={blocked} className={`pick ${c.slug === browse ? "on" : ""}`} onClick={() => { setBrowse(c.slug); setStep("treatment"); }}>
+                    <button type="button" key={c.slug} disabled={blocked} className={`pick ${c.slug === browse ? "on" : ""}`} onClick={() => {
+                      setBrowse(c.slug);
+                      setStep("treatment");
+                      trackAnalyticsEvent("service_selected", { item_id: c.slug, item_name: c.name, item_category: c.name });
+                    }}>
                       <span className="pick-img"><Image src={c.image} alt="" fill sizes="(min-width: 900px) 22vw, 46vw" /></span>
                       <b>{c.name}</b><small>{blocked ? "Booked separately" : c.tagline}</small>
                     </button>
@@ -202,7 +244,10 @@ export default function BookingFlow({ catalog, areas, settings, profile, initial
                 </div>
                 {settings.home_requires_approval || area?.needs_approval ? <p className="note">Home visits are approved individually. You won't pay now: we'll confirm and send payment details.</p> : null}
                 <label className="fld"><span>Full address</span><textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={3} maxLength={300} placeholder="House number, street, estate, a landmark if helpful" /></label>
-                <button type="button" className="btn btn-dark cf-send" disabled={!area || address.trim().length < 5} onClick={() => setStep("time")}>Continue</button>
+                <button type="button" className="btn btn-dark cf-send" disabled={!area || address.trim().length < 5} onClick={() => {
+                  trackAnalyticsEvent("add_shipping_info", { currency: "NGN", value: subtotal, address_area: area?.name });
+                  setStep("time");
+                }}>Continue</button>
               </div>
             )}
 

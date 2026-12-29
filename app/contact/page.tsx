@@ -13,7 +13,7 @@ export const metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export const revalidate = 60;
+export const revalidate = false;
 
 export default async function Contact() {
   const site = await getSite();

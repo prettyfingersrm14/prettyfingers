@@ -11,7 +11,11 @@ import { availableOffers } from "@/lib/offers";
 import { money } from "@/lib/admin";
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const PUBLIC = ["/", "/services", "/portfolio", "/contact", "/about"];
+const PUBLIC = [
+  "/", "/services", "/services/manicure", "/services/gel", "/services/acrylic",
+  "/services/nail-art", "/services/pedicure", "/services/home",
+  "/portfolio", "/contact", "/about", "/policy", "/privacy", "/terms", "/sitemap.xml",
+];
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(f.get(k) ?? 0) || 0;
 const bool = (f: FormData, k: string) => f.get(k) === "on";
@@ -76,14 +80,14 @@ export async function deleteArea(f: FormData) { const { db } = await requireAdmi
 export async function saveHours(f: FormData) {
   const { db } = await requireAdmin();
   for (let d = 0; d < 7; d++) await db.from("working_hours").upsert({ weekday: d, is_open: bool(f, `open_${d}`), open: str(f, `from_${d}`) || "09:00", close: str(f, `to_${d}`) || "18:00" });
-  rev("/admin/availability");
+  rev("/admin/availability", "/policy");
 }
 export async function addBlackout(f: FormData) { const { db } = await requireAdmin(); if (str(f, "date")) await db.from("blackout_dates").upsert({ date: str(f, "date"), reason: str(f, "reason") || null }); rev("/admin/availability"); }
 export async function removeBlackout(f: FormData) { const { db } = await requireAdmin(); await db.from("blackout_dates").delete().eq("date", str(f, "date")); rev("/admin/availability"); }
 export async function saveSettings(f: FormData) {
   const { db } = await requireAdmin();
   await db.from("business_settings").upsert({ id: 1, slot_interval_min: Math.max(5, num(f, "slot_interval_min")), min_notice_hours: num(f, "min_notice_hours"), max_advance_days: Math.max(1, num(f, "max_advance_days")), grace_minutes: num(f, "grace_minutes"), change_window_hours: num(f, "change_window_hours"), travel_buffer_min: num(f, "travel_buffer_min"), salon_open: bool(f, "salon_open"), home_open: bool(f, "home_open"), home_requires_approval: bool(f, "home_requires_approval"), hold_minutes: Math.min(60, Math.max(5, num(f, "hold_minutes") || 15)), late_change_fee_percent: Math.min(100, Math.max(0, num(f, "late_change_fee_percent"))) });
-  rev("/admin/availability");
+  rev("/admin/availability", "/policy");
 }
 
 // ---------- bookings ----------

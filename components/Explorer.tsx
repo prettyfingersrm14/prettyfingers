@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Category } from "@/lib/catalog";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 export default function Explorer({ services }: { services: Category[] }) {
   const [id, setId] = useState(services[0].slug);
@@ -15,7 +16,10 @@ export default function Explorer({ services }: { services: Category[] }) {
     <div className="explorer">
       <div className="tabs" role="tablist" aria-label="Choose a service">
         {services.map((x) => (
-          <button type="button" key={x.slug} role="tab" aria-selected={x.slug === id} className={x.slug === id ? "on" : ""} onClick={() => setId(x.slug)}>{x.name}</button>
+          <button type="button" key={x.slug} role="tab" aria-selected={x.slug === id} className={x.slug === id ? "on" : ""} onClick={() => {
+            setId(x.slug);
+            trackAnalyticsEvent("view_item", { currency: "NGN", item_id: x.slug, item_name: x.name, item_category: x.name });
+          }}>{x.name}</button>
         ))}
       </div>
       <div className="ex-grid">

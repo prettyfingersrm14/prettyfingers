@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
 
-export const revalidate = 60;
+export const revalidate = false;
 
 export const metadata = {
   title: "Services",

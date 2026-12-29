@@ -6,6 +6,7 @@ import { settlePayment } from "@/lib/paystack";
 import { fmtWhen } from "@/lib/time";
 import { getSettings } from "@/lib/booking-server";
 import { money } from "@/lib/admin";
+import BookingAnalytics from "@/components/BookingAnalytics";
 
 export const metadata = { title: "Booking" };
 export const dynamic = "force-dynamic";
@@ -33,8 +34,12 @@ export default async function Done({ searchParams }: { searchParams: Promise<{ r
     fail: ["That didn't go through.", balance ? "The payment wasn't completed. You can use the link again, or contact us." : "Your payment wasn't completed and the slot has been released. You're welcome to try again."],
   };
   const [h, p] = copy[state];
+  const analyticsValue = pay?.status === "success" && typeof pay?.amount_kobo === "number"
+    ? pay.amount_kobo / 100
+    : Number(b.total_kobo ?? 0) / 100;
   return (
     <section className="auth"><div className="wrap narrow">
+      <BookingAnalytics state={state} reference={b.reference} value={analyticsValue} />
       <p className="kicker">{b.reference}</p><h1 className="pf-title">{h}</h1><p className="lede">{p}</p>
       <div className="ct-card" style={{ marginTop: "1.6rem" }}><p><b>{b.title}</b></p><p className="muted">{fmtWhen(b.starts_at)}{b.kind === "home" ? ` · ${b.address}` : " · at the studio"}</p></div>
       <div className="row">

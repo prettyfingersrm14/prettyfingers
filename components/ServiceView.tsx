@@ -1,14 +1,23 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Reveal from "./Reveal";
 import { naira } from "@/lib/content";
 import type { Category } from "@/lib/catalog";
+import { trackAnalyticsOnce } from "@/lib/analytics";
 
 export default function ServiceView({ s, next }: { s: Category; next: { slug: string; name: string } }) {
   const [a, setA] = useState<number | null>(null);
   const label = a === null ? s.tagline : s.subs[a].name;
+  useEffect(() => {
+    trackAnalyticsOnce(`pf-ga:view_item:${s.slug}`, "view_item", {
+      currency: "NGN",
+      item_id: s.slug,
+      item_name: s.name,
+      item_category: s.name,
+    });
+  }, [s.slug, s.name]);
   return (
     <section className="sv-sec">
       <div className="wrap sv">

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
 import { services as seed } from "@/lib/content";
 
-export const revalidate = 60;
+export const revalidate = false;
 import ServiceView from "@/components/ServiceView";
 
 export function generateStaticParams() { return seed.map((s) => ({ slug: s.slug })); }
